@@ -1,0 +1,32 @@
+from flask import Flask, request, jsonify
+import requests
+
+app = Flask(__name__)
+
+API_KEY = "YOUR_TOGETHER_API_KEY"
+TOGETHER_URL = "https://api.together.xyz/v1/chat/completions"
+
+@app.route('/chat', methods=['POST'])
+def chat():
+
+    data = request.json
+    msg = data.get("message", "")
+
+    headers = {
+        "Authorization": f"Bearer {API_KEY}",
+        "Content-Type": "application/json"
+    }
+
+    payload = {
+        "model": "meta-llama/Llama-3-8b-chat-hf",
+        "messages": [{"role": "user", "content": msg}]
+    }
+
+    response = requests.post(TOGETHER_URL, headers=headers, json=payload)
+
+    reply = response.json()["choices"][0]["message"]["content"]
+
+    return jsonify({"reply": reply})
+
+if __name__ == '__main__':
+    app.run()
